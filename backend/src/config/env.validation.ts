@@ -1,4 +1,4 @@
-const STORAGE_DRIVERS = ['local', 'cloudinary', 's3'] as const;
+const STORAGE_DRIVERS = ['local', 'cloudinary', 'vercel-blob', 's3'] as const;
 
 const CLOUDINARY_REQUIRED = [
   'CLOUDINARY_CLOUD_NAME',
@@ -39,6 +39,17 @@ export function validateEnv(config: Record<string, unknown>): Record<string, unk
     if (missingCloudinary.length > 0) {
       throw new Error(
         `Faltan variables de entorno requeridas para Cloudinary (STORAGE_DRIVER=cloudinary): ${missingCloudinary.join(', ')}`,
+      );
+    }
+  }
+
+  if (rawDriver === 'vercel-blob') {
+    const hasBlobAuth =
+      nonEmptyString(config.BLOB_READ_WRITE_TOKEN) ||
+      nonEmptyString(config.BLOB_STORE_ID);
+    if (!hasBlobAuth) {
+      throw new Error(
+        'Faltan variables de entorno requeridas para Vercel Blob (STORAGE_DRIVER=vercel-blob): BLOB_READ_WRITE_TOKEN o BLOB_STORE_ID (con OIDC de Vercel)',
       );
     }
   }

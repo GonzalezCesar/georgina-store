@@ -59,9 +59,11 @@ de ejecutar el seed; no hay credenciales por defecto en el repositorio.
 | `JWT_EXPIRES_IN` | Duración del token (7d) |
 | `CORS_ORIGIN` | Origen(es) permitidos, separados por coma |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_NAME` | Administradora inicial |
-| `STORAGE_DRIVER` | `local`, `cloudinary` o `s3` |
+| `STORAGE_DRIVER` | `local`, `vercel-blob`, `cloudinary` o `s3` |
 | `UPLOAD_DIR` | Carpeta local de uploads |
-| `MAX_FILE_SIZE_MB` | Tamaño máximo por imagen |
+| `MAX_FILE_SIZE_MB` | Tamaño máximo por imagen (4 por defecto) |
+| `BLOB_READ_WRITE_TOKEN` | Token de Vercel Blob para desarrollo local |
+| `BLOB_PREFIX` | Prefijo de las rutas en Vercel Blob (`georgina-atelier`) |
 | `SEED_DEMO_DATA` | `true` para sembrar eventos/pedidos de ejemplo |
 
 ### Frontend (`frontend/.env.example`)
@@ -139,14 +141,24 @@ guard JWT global.
 ## Almacenamiento de imágenes
 
 Por defecto se usa almacenamiento local en `backend/uploads` y las imágenes se
-sirven en `/uploads/...`. La interfaz `StorageDriver` permite usar Cloudinary
-con `STORAGE_DRIVER=cloudinary` y las variables `CLOUDINARY_CLOUD_NAME`,
-`CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` y, opcionalmente,
-`CLOUDINARY_FOLDER`. El adaptador de S3 queda pendiente de implementar.
+sirven en `/uploads/...`. La interfaz `StorageDriver` permite usar:
+
+- **Vercel Blob** con `STORAGE_DRIVER=vercel-blob` y un Blob store de acceso
+  público conectado al proyecto. En Vercel la autenticación usa OIDC
+  (`BLOB_STORE_ID` + `VERCEL_OIDC_TOKEN`, automáticos al conectar el store); en
+  local usa `BLOB_READ_WRITE_TOKEN`. `BLOB_PREFIX` es opcional y por defecto es
+  `georgina-atelier`.
+- **Cloudinary** con `STORAGE_DRIVER=cloudinary` y `CLOUDINARY_CLOUD_NAME`,
+  `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` y opcionalmente
+  `CLOUDINARY_FOLDER`.
+- **S3** queda pendiente de implementar.
 
 En Vercel el sistema de archivos es efímero: el driver local usa `/tmp/uploads`
 y las imágenes subidas no sobreviven entre invocaciones. Para producción en
-Vercel configura Cloudinary.
+Vercel usa Vercel Blob (recomendado) o Cloudinary.
+
+Cada archivo se limita a **4 MB** y el frontend sube las imágenes de una en una
+para respetar el límite de 4.5 MB por petición de las funciones de Vercel.
 
 ## Despliegue del backend en Vercel
 
@@ -155,10 +167,12 @@ El backend usa el preset de NestJS con `src/main.ts`. Variables de entorno en
 
 - Obligatorias: `DATABASE_URL`, `JWT_SECRET` (mínimo 32 caracteres).
 - Recomendada: `CORS_ORIGIN` (URL del frontend en Vercel, separando varias por coma).
-- Para subir imágenes: `STORAGE_DRIVER=cloudinary` junto con
+- Para subir imágenes con Vercel Blob: `STORAGE_DRIVER=vercel-blob` y el Blob
+  store de acceso **público** conectado al proyecto (aporta `BLOB_STORE_ID` y
+  OIDC; opcionalmente `BLOB_PREFIX`). Si usas Cloudinary:
   `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` y
   opcionalmente `CLOUDINARY_FOLDER`.
-- Opcionales: `JWT_EXPIRES_IN`, `MAX_FILE_SIZE_MB`.
+- Opcionales: `JWT_EXPIRES_IN`, `MAX_FILE_SIZE_MB` (4 en Vercel).
 - Solo para ejecutar el seed contra la base de datos:
   `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME`, `SEED_DEMO_DATA`.
 

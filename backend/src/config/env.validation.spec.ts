@@ -42,6 +42,32 @@ describe('validateEnv', () => {
     expect(validateEnv(cloudinaryConfig)).toBe(cloudinaryConfig);
   });
 
+  it('accepts vercel-blob with OIDC store id or a read-write token', () => {
+    const withStoreId = {
+      ...baseEnv,
+      STORAGE_DRIVER: 'vercel-blob',
+      BLOB_STORE_ID: 'store_123',
+    };
+    expect(validateEnv(withStoreId)).toBe(withStoreId);
+
+    const withToken = {
+      ...baseEnv,
+      STORAGE_DRIVER: 'vercel-blob',
+      BLOB_READ_WRITE_TOKEN: 'vercel_blob_rw_token',
+    };
+    expect(validateEnv(withToken)).toBe(withToken);
+  });
+
+  it('requires Vercel Blob authentication only when that driver is active', () => {
+    expect(() =>
+      validateEnv({ ...baseEnv, STORAGE_DRIVER: 'vercel-blob' }),
+    ).toThrow(
+      'Faltan variables de entorno requeridas para Vercel Blob (STORAGE_DRIVER=vercel-blob): BLOB_READ_WRITE_TOKEN o BLOB_STORE_ID (con OIDC de Vercel)',
+    );
+
+    expect(validateEnv({ ...baseEnv, STORAGE_DRIVER: 'local' })).toMatchObject(baseEnv);
+  });
+
   it('does not require AWS variables for the local driver', () => {
     expect(validateEnv({ ...baseEnv, STORAGE_DRIVER: 'LOCAL' })).toMatchObject(baseEnv);
   });
@@ -49,6 +75,8 @@ describe('validateEnv', () => {
   it('rejects unknown storage drivers', () => {
     expect(() =>
       validateEnv({ ...baseEnv, STORAGE_DRIVER: 'unknown' }),
-    ).toThrow('STORAGE_DRIVER inválido. Valores permitidos: local, cloudinary, s3');
+    ).toThrow(
+      'STORAGE_DRIVER inválido. Valores permitidos: local, cloudinary, vercel-blob, s3',
+    );
   });
 });

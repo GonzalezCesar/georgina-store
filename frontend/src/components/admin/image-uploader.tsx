@@ -44,8 +44,8 @@ export function ImageUploader({
         toast(`"${file.name}" no es JPG, PNG o WEBP`, 'error');
         return false;
       }
-      if (file.size > 5 * 1024 * 1024) {
-        toast(`"${file.name}" supera los 5 MB`, 'error');
+      if (file.size > 4 * 1024 * 1024) {
+        toast(`"${file.name}" supera los 4 MB`, 'error');
         return false;
       }
       return true;
@@ -54,15 +54,28 @@ export function ImageUploader({
     if (valid.length === 0) return;
 
     setUploading(true);
+    const added: DraftImage[] = [];
+    let failed = 0;
+    let lastError: string | null = null;
     try {
-      const result = await uploadImages(valid, token);
-      onChange([...images, ...result.urls.map((url) => ({ url }))]);
-      toast(`${result.urls.length} imagen(es) añadida(s)`);
-    } catch (error) {
-      toast(
-        error instanceof ApiError ? error.message : 'No pudimos subir las imágenes',
-        'error',
-      );
+      // Vercel Functions aceptan hasta 4.5 MB por petición: subimos una imagen
+      // por request para no superar el límite al seleccionar varias.
+      for (const file of valid) {
+        try {
+          const result = await uploadImages([file], token);
+          added.push(...result.urls.map((url) => ({ url })));
+          onChange([...images, ...added]);
+        } catch (error) {
+          failed += 1;
+          lastError =
+            error instanceof ApiError ? error.message : 'No pudimos subir la imagen';
+        }
+      }
+
+      if (added.length > 0) toast(`${added.length} imagen(es) añadida(s)`);
+      if (failed > 0) {
+        toast(lastError ?? `No pudimos subir ${failed} imagen(es)`, 'error');
+      }
     } finally {
       setUploading(false);
       if (inputRef.current) inputRef.current.value = '';
@@ -123,7 +136,7 @@ export function ImageUploader({
           Arrastra tus fotos aquí o selecciónalas
         </p>
         <p className="mt-1 text-xs text-ink-400">
-          JPG, PNG o WEBP · máximo 5 MB por archivo · hasta {max} imágenes
+          JPG, PNG o WEBP · máximo 4 MB por archivo · hasta {max} imágenes
         </p>
         <input
           ref={inputRef}

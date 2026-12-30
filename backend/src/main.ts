@@ -22,9 +22,8 @@ async function bootstrap() {
     allowedHeaders: ['Content-Type', 'Authorization'],
   });
 
-  const isVercel = process.env.VERCEL === '1';
   const storageDriver = (process.env.STORAGE_DRIVER ?? 'local').trim().toLowerCase();
-  if (!isVercel || storageDriver === 'local') {
+  if (storageDriver === 'local') {
     app.useStaticAssets(getUploadRoot(), { prefix: '/uploads/' });
   }
 
