@@ -1,0 +1,21 @@
+# Herramientas de agentes/IA
+backend/.agents/
+backend/.claude/
+
+# Seeders y datos de ejemplo (no versionar)
+backend/prisma/seed*
+**/seeds/
+**/seeders/
+backend/uploads/seed/
+
+# Credenciales y variables de entorno
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
+
+# Claves privadas y certificados
+*.pem
+*.key
+*.p12
