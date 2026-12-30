@@ -1,0 +1,158 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #fff7f9;
+  --color-brand-100: #fce7f3;
+  --color-brand-200: #f9d5e5;
+  --color-brand-300: #efb8cd;
+  --color-brand-400: #dd93ad;
+  --color-brand-500: #c96a87;
+  --color-brand-600: #b84a6b;
+  --color-brand-700: #9e3a58;
+  --color-cream: #fffaf6;
+  --color-card: #ffffff;
+  --color-on-primary: #ffffff;
+  --color-ink-900: #3f2a32;
+  --color-ink-700: #5c414b;
+  --color-ink-600: #6b505c;
+  --color-ink-500: #7a5c68;
+  --color-ink-400: #9a818b;
+  --color-ink-300: #b9a2ab;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
+
+  --shadow-soft: 0 18px 50px -24px rgba(158, 58, 88, 0.35);
+  --shadow-card: 0 10px 30px -18px rgba(63, 42, 50, 0.22);
+
+  --animate-fade-in: fade-in 0.45s ease both;
+  --animate-slide-in: slide-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-float: float 7s ease-in-out infinite;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(2deg);
+  }
+}
+
+:root {
+  --background: #fff7f9;
+  --foreground: #3f2a32;
+  --floral-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23c96a87' stroke-width='1.1' opacity='.13'%3E%3Cpath d='M40 34c0-7 11-9 14-3 5-1 9 6 5 11 3 4-2 10-7 8-5 5-13 0-11-6-4-3-3-8-1-10Z'/%3E%3Ccircle cx='47' cy='41' r='2.2' fill='%23c96a87' stroke='none'/%3E%3Cpath d='M122 116c0-7 11-9 14-3 5-1 9 6 5 11 3 4-2 10-7 8-5 5-13 0-11-6-4-3-3-8-1-10Z'/%3E%3Ccircle cx='129' cy='123' r='2.2' fill='%23c96a87' stroke='none'/%3E%3Cpath d='M118 30c4 4 4 10 0 14M111 37c5 0 9 3 10 8M125 37c-5 0-9 3-10 8'/%3E%3Cpath d='M36 120c4 4 4 10 0 14M29 127c5 0 9 3 10 8M43 127c-5 0-9 3-10 8'/%3E%3C/g%3E%3C/svg%3E");
+  --floral-pattern-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%23dd93ad' stroke-width='1' opacity='.1'%3E%3Cpath d='M110 42c8 10 8 22 0 32-8-10-8-22 0-32Z'/%3E%3Cpath d='M94 58c12-4 22 2 26 14-12 4-22-2-26-14Z'/%3E%3Cpath d='M126 58c-12-4-22 2-26 14 12 4 22-2 26-14Z'/%3E%3Ccircle cx='110' cy='64' r='3' fill='%23dd93ad' stroke='none'/%3E%3Cpath d='M44 160c8 10 8 22 0 32-8-10-8-22 0-32Z'/%3E%3Cpath d='M28 176c12-4 22 2 26 14-12 4-22-2-26-14Z'/%3E%3Cpath d='M60 176c-12-4-22 2-26 14 12 4 22-2 26-14Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.store-theme {
+  background:
+    radial-gradient(
+      circle at 12% 4%,
+      color-mix(in srgb, var(--store-accent) 90%, transparent),
+      transparent 32rem
+    ),
+    radial-gradient(
+      circle at 88% 12%,
+      color-mix(in srgb, var(--color-brand-200) 55%, transparent),
+      transparent 28rem
+    ),
+    var(--store-bg, var(--background));
+  color: var(--color-ink-900);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: light;
+}
+
+body {
+  background:
+    radial-gradient(circle at 12% 4%, rgba(252, 231, 243, 0.9), transparent 32rem),
+    radial-gradient(circle at 88% 12%, rgba(249, 213, 229, 0.55), transparent 28rem),
+    var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-brand-200);
+  color: var(--color-ink-900);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.floral-bg {
+  background-image: var(--floral-pattern);
+  background-size: 160px 160px;
+}
+
+.floral-bg-soft {
+  background-image: var(--floral-pattern-soft);
+  background-size: 220px 220px;
+}
+
+.glass {
+  background: color-mix(in srgb, var(--color-brand-50) 82%, transparent);
+  backdrop-filter: blur(18px);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
