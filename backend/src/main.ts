@@ -22,7 +22,11 @@ async function bootstrap() {
     allowedHeaders: ['Content-Type', 'Authorization'],
   });
 
-  app.useStaticAssets(getUploadRoot(), { prefix: '/uploads/' });
+  const isVercel = process.env.VERCEL === '1';
+  const storageDriver = (process.env.STORAGE_DRIVER ?? 'local').trim().toLowerCase();
+  if (!isVercel || storageDriver === 'local') {
+    app.useStaticAssets(getUploadRoot(), { prefix: '/uploads/' });
+  }
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Georgina Atelier API')

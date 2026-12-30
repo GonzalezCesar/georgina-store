@@ -139,10 +139,31 @@ guard JWT global.
 ## Almacenamiento de imágenes
 
 Por defecto se usa almacenamiento local en `backend/uploads` y las imágenes se
-sirven en `/uploads/...`. La interfaz `StorageDriver` permite conectar
-Cloudinary o S3 cambiando `STORAGE_DRIVER` y las credenciales correspondientes.
-Los adaptadores de Cloudinary y S3 quedan preparados como stubs para completar
-cuando se necesite.
+sirven en `/uploads/...`. La interfaz `StorageDriver` permite usar Cloudinary
+con `STORAGE_DRIVER=cloudinary` y las variables `CLOUDINARY_CLOUD_NAME`,
+`CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` y, opcionalmente,
+`CLOUDINARY_FOLDER`. El adaptador de S3 queda pendiente de implementar.
+
+En Vercel el sistema de archivos es efímero: el driver local usa `/tmp/uploads`
+y las imágenes subidas no sobreviven entre invocaciones. Para producción en
+Vercel configura Cloudinary.
+
+## Despliegue del backend en Vercel
+
+El backend usa el preset de NestJS con `src/main.ts`. Variables de entorno en
+**Production**:
+
+- Obligatorias: `DATABASE_URL`, `JWT_SECRET` (mínimo 32 caracteres).
+- Recomendada: `CORS_ORIGIN` (URL del frontend en Vercel, separando varias por coma).
+- Para subir imágenes: `STORAGE_DRIVER=cloudinary` junto con
+  `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` y
+  opcionalmente `CLOUDINARY_FOLDER`.
+- Opcionales: `JWT_EXPIRES_IN`, `MAX_FILE_SIZE_MB`.
+- Solo para ejecutar el seed contra la base de datos:
+  `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME`, `SEED_DEMO_DATA`.
+
+Aplica las migraciones con `pnpm prisma migrate deploy` usando la
+`DATABASE_URL` de producción.
 
 ## Notas de producción
 

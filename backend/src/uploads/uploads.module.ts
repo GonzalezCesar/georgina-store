@@ -32,8 +32,17 @@ import { S3StorageDriver } from './storage/s3-storage.driver.js';
       provide: STORAGE_DRIVER,
       inject: [ConfigService],
       useFactory: (config: ConfigService) => {
-        const driver = config.get<string>('STORAGE_DRIVER') ?? 'local';
-        if (driver === 'cloudinary') return new CloudinaryStorageDriver();
+        const driver = (config.get<string>('STORAGE_DRIVER') ?? 'local')
+          .trim()
+          .toLowerCase();
+        if (driver === 'cloudinary') {
+          return new CloudinaryStorageDriver({
+            cloudName: config.getOrThrow<string>('CLOUDINARY_CLOUD_NAME'),
+            apiKey: config.getOrThrow<string>('CLOUDINARY_API_KEY'),
+            apiSecret: config.getOrThrow<string>('CLOUDINARY_API_SECRET'),
+            folder: config.get<string>('CLOUDINARY_FOLDER'),
+          });
+        }
         if (driver === 's3') return new S3StorageDriver();
         return new LocalStorageDriver();
       },
