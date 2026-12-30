@@ -1,0 +1,138 @@
+generator client {
+  provider               = "prisma-client"
+  output                 = "../src/generated/prisma"
+  moduleFormat           = "esm"
+  generatedFileExtension = "ts"
+  importFileExtension    = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum OrderStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+enum AnalyticsEventType {
+  VIEW_PRODUCT
+  FAVORITE
+  ADD_TO_CART
+  WHATSAPP_CLICK
+}
+
+model AdminUser {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Category {
+  id          String           @id @default(uuid())
+  name        String
+  slug        String           @unique
+  description String?
+  products    Product[]
+  events      AnalyticsEvent[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model Product {
+  id            String           @id @default(uuid())
+  title         String
+  slug          String           @unique
+  description   String
+  price         Decimal          @db.Decimal(10, 2)
+  stock         Int              @default(0)
+  inStock       Boolean          @default(true)
+  isRecommended Boolean          @default(false)
+  categoryId    String
+  category      Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  images        ProductImage[]
+  events        AnalyticsEvent[]
+  orderItems    OrderItem[]
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@index([categoryId])
+  @@index([inStock])
+  @@index([isRecommended])
+  @@index([price])
+  @@index([createdAt])
+}
+
+model ProductImage {
+  id        String   @id @default(uuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([productId, order])
+}
+
+model Order {
+  id            String      @id @default(uuid())
+  status        OrderStatus @default(PENDING)
+  total         Decimal     @db.Decimal(10, 2)
+  customerName  String?
+  customerPhone String?
+  note          String?
+  items         OrderItem[]
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id           String   @id @default(uuid())
+  orderId      String
+  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId    String?
+  product      Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  title        String
+  imageUrl     String?
+  categoryId   String?
+  categoryName String?
+  price        Decimal  @db.Decimal(10, 2)
+  quantity     Int
+  subtotal     Decimal  @db.Decimal(10, 2)
+
+  @@index([orderId])
+  @@index([productId])
+  @@index([categoryId])
+}
+
+model StoreSettings {
+  id              String   @id @default("default")
+  themePreset     String   @default("rosa-pastel")
+  backgroundColor String   @default("#FFF7F9")
+  primaryColor    String   @default("#B84A6B")
+  accentColor     String   @default("#FCE7F3")
+  cardColor       String   @default("#FFFFFF")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model AnalyticsEvent {
+  id         String             @id @default(uuid())
+  type       AnalyticsEventType
+  productId  String?
+  product    Product?           @relation(fields: [productId], references: [id], onDelete: SetNull)
+  categoryId String?
+  category   Category?          @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  createdAt  DateTime           @default(now())
+
+  @@index([type, createdAt])
+  @@index([productId])
+  @@index([categoryId])
+}

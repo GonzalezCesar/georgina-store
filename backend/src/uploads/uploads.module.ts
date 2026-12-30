@@ -1,0 +1,44 @@
+import { Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { MulterModule } from '@nestjs/platform-express';
+import { memoryStorage } from 'multer';
+import { UploadsController } from './uploads.controller.js';
+import { UploadsService } from './uploads.service.js';
+import { STORAGE_DRIVER } from './storage/storage.interface.js';
+import { LocalStorageDriver } from './storage/local-storage.driver.js';
+import { CloudinaryStorageDriver } from './storage/cloudinary-storage.driver.js';
+import { S3StorageDriver } from './storage/s3-storage.driver.js';
+
+@Module({
+  imports: [
+    MulterModule.registerAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => {
+        const maxMb = Number(config.get<string>('MAX_FILE_SIZE_MB') ?? 5);
+        return {
+          storage: memoryStorage(),
+          limits: {
+            fileSize: (Number.isFinite(maxMb) ? maxMb : 5) * 1024 * 1024,
+            files: 10,
+          },
+        };
+      },
+    }),
+  ],
+  controllers: [UploadsController],
+  providers: [
+    UploadsService,
+    {
+      provide: STORAGE_DRIVER,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => {
+        const driver = config.get<string>('STORAGE_DRIVER') ?? 'local';
+        if (driver === 'cloudinary') return new CloudinaryStorageDriver();
+        if (driver === 's3') return new S3StorageDriver();
+        return new LocalStorageDriver();
+      },
+    },
+  ],
+  exports: [UploadsService, STORAGE_DRIVER],
+})
+export class UploadsModule {}
